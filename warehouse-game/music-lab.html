@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music lab · Pick · Pack · Ship!</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .lab { max-width: 980px; margin: 0 auto; padding: 32px 24px 48px; }
+    .lab h1 { margin: 0 0 4px; color: #ffd23f; text-shadow: 3px 3px 0 #ff3e8a; letter-spacing: 2px; }
+    .lab > p { color: #9a9ab8; margin: 0 0 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-bottom: 24px; color: #3fe0ff; }
+    .controls label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    .group { margin: 22px 0 10px; color: #ff3e8a; letter-spacing: 2px; font-size: 0.9rem; text-transform: uppercase; }
+    .tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .track { border: 3px solid #2f2f55; padding: 14px 16px; background: #14142a; }
+    .track.on { border-color: #ffd23f; box-shadow: 0 0 0 3px #ff3e8a; }
+    .track h2 { margin: 0; font-size: 1.1rem; color: #f8f8f8; }
+    .track p { margin: 4px 0 12px; color: #9a9ab8; font-size: 0.85rem; }
+    .track .meta { color: #3fe0ff; font-size: 0.8rem; }
+    .meter { display: flex; gap: 2px; height: 10px; margin: 10px 0 12px; }
+    .meter span { flex: 1; background: #2b2b45; }
+    .meter span.lit { background: #4cd964; }
+  </style>
+</head>
+<body>
+  <main class="lab">
+    <h1>Music lab</h1>
+    <p>Original chiptune options for Pick · Pack · Ship! Two pulse channels, a triangle bass and noise drums, generated live in the browser. Pick one per slot.</p>
+    <div class="controls">
+      <label><input type="checkbox" id="lowTime"> Low-time speed-up (×1.25)</label>
+      <label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></label>
+      <button type="button" class="arcade-btn" id="stopAll">Stop</button>
+    </div>
+    <div id="groups"></div>
+  </main>
+  <script src="music.js"></script>
+  <script>
+    const groups = {};
+    Object.entries(Chip.SONGS).forEach(([key, s]) => { (groups[s.use] = groups[s.use] || []).push([key, s]); });
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    document.getElementById('groups').innerHTML = Object.entries(groups).map(([use, list]) => `
+      <h2 class="group">${esc(use)}</h2>
+      <div class="tracks">${list.map(([key, s]) => {
+        const bars = Chip.compile(s).length / 16;
+        return `<article class="track" data-key="${key}">
+          <h2>${esc(s.title)}</h2>
+          <div class="meta">${s.bpm} BPM · ${bars}-bar loop</div>
+          <p>${esc(s.mood)}</p>
+          <div class="meter" aria-hidden="true">${'<span></span>'.repeat(bars)}</div>
+          <button type="button" class="arcade-btn arcade-btn--go" data-play="${key}" aria-pressed="false">▶ Play</button>
+        </article>`;
+      }).join('')}</div>`).join('');
+
+    function refresh() {
+      document.querySelectorAll('.track').forEach((el) => {
+        const on = Chip.playing === el.dataset.key;
+        el.classList.toggle('on', on);
+        const btn = el.querySelector('[data-play]');
+        btn.textContent = on ? '■ Stop' : '▶ Play';
+        btn.setAttribute('aria-pressed', String(on));
+        if (!on) el.querySelectorAll('.meter span').forEach((b) => b.classList.remove('lit'));
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-play]');
+      if (btn) { Chip.playing === btn.dataset.play ? Chip.stop() : Chip.play(btn.dataset.play); refresh(); }
+      if (e.target.id === 'stopAll') { Chip.stop(); refresh(); }
+    });
+    document.getElementById('lowTime').addEventListener('change', (e) => Chip.setTempo(e.target.checked ? 1.25 : 1));
+    document.getElementById('vol').addEventListener('input', (e) => Chip.setVolume(Number(e.target.value)));
+
+    // Light up the bar that's playing.
+    Chip.onTick((cur) => {
+      const el = document.querySelector(`.track[data-key="${cur.name}"]`);
+      if (!el) return;
+      const bar = Math.floor(cur.step / 16);
+      el.querySelectorAll('.meter span').forEach((b, i) => b.classList.toggle('lit', i === bar));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+html, body { margin: 0; min-height: 100%; background: #0d0d1a; color: #f8f8f8; }
+body { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+.stage { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
+#game {
+  display: block; margin: 0 auto;
+  /* Fit the screen inside the cabinet on short and narrow windows. */
+  width: min(880px, calc(100vw - 150px), calc((100vh - 460px) * 1.6)); min-width: 320px;
+  aspect-ratio: 320 / 200; height: auto;
+}
+
+/* ---------- Arcade cabinet: a wooden shipping crate ---------- */
+.crate {
+  --wood: #b9823f; --wood-lt: #cf9852; --wood-dk: #8a5a28; --wood-edge: #5c3a18; --ink: #3b230d;
+  position: relative; padding: 0 28px; border: 4px solid var(--wood-edge);
+  /* Horizontal planks with a dark seam every 44px and a little grain. */
+  background:
+    repeating-linear-gradient(0deg, transparent 0 41px, var(--wood-edge) 41px 44px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 3px, transparent 3px 17px, rgba(255,255,255,0.05) 17px 19px, transparent 19px 31px),
+    linear-gradient(180deg, var(--wood-lt), var(--wood));
+  box-shadow: 0 0 0 4px #0d0d1a, 0 24px 60px rgba(0,0,0,0.7), 0 0 80px rgba(255, 62, 138, 0.18);
+}
+/* Corner posts: darker vertical boards down both sides, nailed at top and bottom. */
+.crate::before, .crate::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 22px;
+  background:
+    radial-gradient(circle at 11px 14px, #2a1a0a 0 3px, #d8d0c0 3px 4px, transparent 4px),
+    radial-gradient(circle at 11px calc(100% - 14px), #2a1a0a 0 3px, #d8d0c0 3px 4px, transparent 4px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 13px),
+    var(--wood-dk);
+  border-inline: 3px solid var(--wood-edge);
+}
+.crate::before { left: 0; }
+.crate::after { right: 0; }
+
+/* Top and bottom boards are single wide planks so the stenciling isn't cut by a seam. */
+.crate__marquee, .crate__base {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 3px, transparent 3px 17px, rgba(255,255,255,0.05) 17px 19px, transparent 19px 31px),
+    linear-gradient(180deg, var(--wood-lt), var(--wood));
+}
+.crate__marquee { border-bottom: 3px solid var(--wood-edge); margin-bottom: 10px; }
+.crate__base { border-top: 3px solid var(--wood-edge); margin-top: 10px; }
+.crate__marquee {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 6px;
+}
+.crate__stencil { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--ink); opacity: 0.75; font: 900 0.7rem/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; white-space: nowrap; }
+.crate__stencil--right { text-align: right; }
+.marquee {
+  flex: none;
+  margin: 0; padding: 6px 22px; background: #0d0d1a; border: 4px solid var(--wood-edge);
+  font: 900 clamp(1.1rem, 2.6vw, 1.9rem)/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 3px; white-space: nowrap;
+  color: #ffd23f; text-shadow: 3px 3px 0 #ff3e8a, 0 0 18px rgba(255, 210, 63, 0.55);
+  box-shadow: inset 0 0 18px rgba(63, 224, 255, 0.25);
+}
+
+.crate__bezel {
+  padding: 14px; background: #08080f; border: 4px solid var(--wood-edge);
+  box-shadow: inset 0 0 0 3px #1f1f3a, inset 0 0 24px rgba(63, 224, 255, 0.15);
+}
+
+.crate__panel {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin: 10px 0 0; padding: 10px 14px;
+  container-type: inline-size; /* the screen sets the cabinet's width; the card fits itself to it */ background: linear-gradient(180deg, #2a2a40, #16162a);
+  border: 4px solid var(--wood-edge); border-bottom-width: 8px;
+}
+.controls { display: flex; align-items: center; justify-content: center; gap: 48px; padding-top: 12px; }
+.stick { width: 46px; height: 46px; border-radius: 50%; background: #0d0d1a; box-shadow: inset 0 0 0 3px #3a3a5a; position: relative; }
+.stick span {
+  position: absolute; left: 50%; bottom: 50%; width: 8px; height: 30px; margin-left: -4px; background: #9a9ab0;
+}
+.stick span::after {
+  content: ""; position: absolute; left: -9px; top: -16px; width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a8a, #ff3b3b 55%, #a01010);
+}
+.btns { display: flex; gap: 22px; }
+.btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 0.75rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; color: #f8f8f8; }
+.btn span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: inset -3px -4px 0 rgba(0,0,0,0.35), 0 3px 0 #000; }
+.btn small { font-size: 0.6rem; color: #9a9ab8; }
+.btn--yellow { --c: #ffd23f; }
+.btn--cyan { --c: #3fe0ff; }
+.btn--pink { --c: #ff3e8a; }
+.crate__stamp {
+  transform: rotate(-6deg);
+  border: 3px double #d0021b; color: #d0021b; padding: 0 8px; opacity: 0.85;
+  font: 900 0.95rem/1.3 Arial, Helvetica, sans-serif; letter-spacing: 3px;
+}
+
+.crate__base {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 8px 8px;
+  color: var(--ink); font: 900 0.75rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; white-space: nowrap;
+}
+.crate__base > span:not(.coin) { opacity: 0.75; }
+/* Coin door: a brushed-metal plate with a lit slot and a coin-return button. */
+.coin {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; width: 30px; padding: 6px 0 4px;
+  background: linear-gradient(90deg, #7a7a86, #e4e4ec 38%, #b8b8c4 62%, #74747f);
+  border: 3px solid var(--wood-edge); border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 2px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.coin-door { display: flex; align-items: center; gap: 18px; }
+/* A quarter resting on the board. Drag it into the slot to start; it slides home if it misses. */
+.quarter {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font: 900 0.62rem ui-monospace, Menlo, Consolas, monospace; color: #6b6b78; letter-spacing: 0;
+  background: radial-gradient(circle at 35% 30%, #fafafa, #c9c9d2 45%, #8d8d99);
+  box-shadow: inset 0 0 0 2px #a6a6b2, inset 0 0 0 4px #dcdce4, 2px 3px 0 rgba(0,0,0,0.45);
+  cursor: grab; touch-action: none; user-select: none; position: relative; z-index: 5;
+  transition: transform 0.25s ease-out, opacity 0.25s;
+}
+.quarter--drag { cursor: grabbing; transition: none; box-shadow: inset 0 0 0 2px #a6a6b2, inset 0 0 0 4px #dcdce4, 6px 10px 6px rgba(0,0,0,0.45); }
+.quarter--in { transition: transform 0.3s ease-in, opacity 0.3s ease-in; opacity: 0; pointer-events: none; }
+.coin--clink i { box-shadow: 0 0 0 2px #3a3a46, 0 0 18px 4px #ff3e8a; }
+.coin i { width: 5px; height: 16px; border-radius: 2px; background: linear-gradient(#ff8ab8, #ff3e8a); box-shadow: 0 0 0 2px #3a3a46, 0 0 8px #ff3e8a; }
+.coin b { width: 14px; height: 7px; border-radius: 2px; background: #4a4a56; box-shadow: inset 0 -2px 0 #2a2a33, 0 0 0 1px #2a2a33; }
+
+@media (max-width: 760px) {
+  .crate__stencil, .crate__stamp, .crate__base > span:not(.coin) { display: none; }
+  .crate__marquee, .crate__base { justify-content: center; }
+  .crate__panel { gap: 12px; }
+  .controls { gap: 20px; }
+}
+
+/* How-to-play card on the control panel, printed like the packing labels. */
+.howto {
+  background: #fffdf6; color: #111; border: 3px solid #111; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font: 700 0.72rem/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase;
+}
+.howto h2 { margin: 0; background: #111; color: #fffdf6; font-size: 0.8rem; letter-spacing: 4px; padding: 4px 8px; text-align: center; }
+.howto ol { list-style: none; margin: 0; padding: 8px 10px 6px; display: grid; grid-template-columns: repeat(4, auto); gap: 8px 14px; }
+.howto li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.howto svg { height: 26px; width: auto; shape-rendering: crispEdges; flex: none; }
+.howto footer { border-top: 2px dashed #111; padding: 5px 10px 6px; display: flex; justify-content: center; gap: 18px; font-size: 0.7rem; }
+.howto kbd {
+  display: inline-block; min-width: 11px; padding: 2px 4px 1px; border: 2px solid #111; border-bottom-width: 3px; border-radius: 3px;
+  background: #fff; font: 700 0.68rem/1 ui-monospace, Menlo, Consolas, monospace; text-align: center;
+}
+.keypad { display: grid; grid-template-columns: repeat(3, auto); gap: 1px; }
+.keypad kbd { min-width: 9px; padding: 1px 3px 0; }
+.keypad .up { grid-column: 2; }
+.keypad kbd:not(.up) { grid-row: 2; }
+.step { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #ff3e8a; color: #fff; font-size: 0.68rem; }
+
+@container (max-width: 700px) { .howto ol { grid-template-columns: auto auto; } }
+
+/* ---------- Packing labels (allocation draft) ---------- */
+.labels-screen {
+  position: fixed; inset: 0; overflow: auto; padding: 32px 24px 48px;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 4px), #0d0d1a;
+}
+.sheet { max-width: 1040px; margin: 0 auto; }
+.sheet__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 24px; margin-bottom: 20px; }
+.sheet__head h1 { margin: 0; font-size: 1.75rem; letter-spacing: 2px; color: #ffd23f; text-shadow: 3px 3px 0 #ff3e8a; }
+.sheet__head p { margin: 4px 0 0; color: #3fe0ff; }
+.sheet__score { margin-left: auto; text-align: right; color: #ff3e8a; font-weight: 700; }
+.sheet__score span { display: block; color: #f8f8f8; font-weight: 400; font-size: 0.85rem; }
+
+.labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+.label {
+  position: relative; background: #fffdf6; color: #111; border: 3px solid #111;
+  font-family: "Courier New", Courier, monospace; text-transform: uppercase; font-size: 13px; line-height: 1.3;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6); transform: rotate(var(--tilt, 0deg));
+}
+.label__row { padding: 8px 10px; border-bottom: 3px solid #111; }
+.label__row:last-child { border-bottom: 0; }
+.label small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.label__from { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.label__svc { background: #111; color: #fffdf6; font: 700 34px/1 Arial, Helvetica, sans-serif; padding: 4px 10px; }
+.label__to strong { display: block; font-size: 17px; line-height: 1.2; margin: 2px 0; }
+.label__type { display: inline-block; margin-top: 6px; border: 2px solid #111; padding: 0 6px; font-size: 11px; font-weight: 700; }
+.label__barcode { text-align: center; }
+.bars { display: flex; justify-content: center; align-items: stretch; height: 52px; margin-bottom: 4px; }
+.bars span { display: block; background: #111; }
+.bars span.gap { background: transparent; }
+.label__trk { font-weight: 700; letter-spacing: 2px; }
+.contents { width: 100%; border-collapse: collapse; font-size: 12px; }
+.contents th { text-align: left; font-size: 10px; letter-spacing: 1px; border-bottom: 2px solid #111; padding: 2px 0; }
+.contents td { padding: 3px 0; border-bottom: 1px dashed #999; }
+.contents .n { text-align: right; width: 54px; }
+.contents tr.short td { font-weight: 700; }
+.label__foot { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
+
+.stamp {
+  position: absolute; right: 14px; top: 92px; transform: rotate(-14deg);
+  border: 4px double currentColor; padding: 2px 10px; font: 900 22px/1.1 Arial, Helvetica, sans-serif; letter-spacing: 2px;
+  opacity: 0.82; mix-blend-mode: multiply; pointer-events: none;
+}
+.stamp--ok { color: #0a8f3c; }
+.stamp--short { color: #d0021b; }
+
+.sheet__actions { display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 28px; }
+.sheet__note { color: #9a9ab8; font-size: 0.85rem; margin-right: auto; }
+.arcade-btn {
+  font: 700 0.95rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; text-transform: uppercase;
+  padding: 10px 18px; border: 3px solid #f8f8f8; white-space: nowrap; background: transparent; color: #f8f8f8; cursor: pointer;
+  box-shadow: 4px 4px 0 #ff3e8a;
+}
+.arcade-btn:hover, .arcade-btn:focus-visible { background: #f8f8f8; color: #0d0d1a; outline: none; }
+.arcade-btn--go { border-color: #ffd23f; color: #ffd23f; box-shadow: 4px 4px 0 #3fe0ff; }
+.arcade-btn--go:hover, .arcade-btn--go:focus-visible { background: #ffd23f; color: #0d0d1a; }
+.arcade-btn[disabled] { opacity: 0.6; cursor: default; }
+
+/* ---------- Boss order manifest ---------- */
+.manifest {
+  background: #fffdf6; color: #111; border: 3px solid #111; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6);
+  font-family: "Courier New", Courier, monospace; font-size: 12px; padding: 12px 14px 4px; margin-bottom: 24px;
+}
+.manifest__head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; border-bottom: 3px solid #111; padding-bottom: 6px; margin-bottom: 8px; text-transform: uppercase; }
+.manifest__head strong { font-size: 16px; }
+.manifest__table { width: 100%; border-collapse: collapse; margin-bottom: 12px; text-transform: uppercase; }
+.manifest__table caption { text-align: left; font-weight: 700; padding: 4px 0; letter-spacing: 1px; }
+.manifest__table th { text-align: left; font-size: 10px; border-bottom: 2px solid #111; padding: 2px 6px 2px 0; }
+.manifest__table td { border-bottom: 1px dashed #999; padding: 2px 6px 2px 0; }
+.manifest__table .n { text-align: right; }
+.manifest__table .dim { color: #aaa; }
+.manifest__table .short { color: #d0021b; font-weight: 700; }
+.manifest__table tfoot td { border-top: 2px solid #111; border-bottom: 0; font-weight: 700; }
+.manifest__table th:last-child, .manifest__table td:last-child { padding-left: 16px; }

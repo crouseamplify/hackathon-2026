@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pick · Pack · Ship!</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- Arcade cabinet built like a wooden shipping crate. Everything but the canvas is decoration. -->
+    <div class="crate">
+      <header class="crate__marquee">
+        <span class="crate__stencil crate__stencil--left" aria-hidden="true">↑↑ THIS SIDE UP</span>
+        <h1 class="marquee">PICK · PACK · SHIP!</h1>
+        <span class="crate__stencil crate__stencil--right" aria-hidden="true">OAK VALLEY USD</span>
+      </header>
+      <div class="crate__bezel">
+        <canvas id="game" width="320" height="200" aria-label="Pick Pack Ship game. Arrow keys move, Space grabs and drops, P pauses, M mutes."></canvas>
+      </div>
+      <div class="crate__panel">
+        <section class="howto" aria-label="How to play">
+          <h2>HOW TO PLAY</h2>
+          <ol>
+            <li>
+              <span class="keypad"><kbd class="up">↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+              <!-- worker -->
+              <svg viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="#5a3a1a"/><rect x="3" y="2" width="4" height="3" fill="#f5c18c"/><rect x="2" y="5" width="6" height="6" fill="#ff8c1a"/><rect x="4" y="5" width="2" height="6" fill="#ffd23f"/><rect x="2" y="11" width="2" height="5" fill="#2a4fd0"/><rect x="6" y="11" width="2" height="5" fill="#2a4fd0"/></svg>
+              MOVE
+            </li>
+            <li>
+              <span class="step">1</span><kbd>SPACE</kbd>
+              <!-- product into carton -->
+              <svg viewBox="0 0 32 14" aria-hidden="true"><rect x="1" y="3" width="8" height="8" fill="#3fe0ff"/><rect x="1" y="6" width="8" height="1" fill="#1a8aa0"/><rect x="11" y="6" width="5" height="2" fill="#111"/><polygon points="16,3 20,7 16,11" fill="#111"/><rect x="22" y="5" width="9" height="8" fill="#c8925a"/><rect x="21" y="3" width="3" height="2" fill="#8a5a2b"/><rect x="29" y="3" width="3" height="2" fill="#8a5a2b"/><rect x="26" y="5" width="1" height="8" fill="#8a5a2b"/></svg>
+              PICK · PACK
+            </li>
+            <li>
+              <span class="step">2</span><kbd>SHIFT</kbd>
+              <!-- forklift with sealed pallet -->
+              <svg viewBox="0 0 26 17" aria-hidden="true"><rect x="2" y="3" width="8" height="7" fill="#c8925a"/><rect x="2" y="6" width="8" height="2" fill="#4cd964"/><rect x="1" y="10" width="10" height="2" fill="#8a5a2b"/><rect x="0" y="12" width="12" height="1" fill="#9a9ab0"/><rect x="12" y="0" width="2" height="14" fill="#6a6a80"/><rect x="15" y="1" width="6" height="1" fill="#111"/><rect x="15" y="1" width="1" height="6" fill="#111"/><rect x="20" y="1" width="1" height="6" fill="#111"/><rect x="14" y="7" width="10" height="6" fill="#ffd23f"/><rect x="22" y="5" width="3" height="8" fill="#ff8c1a"/><rect x="15" y="13" width="3" height="3" fill="#111"/><rect x="21" y="13" width="3" height="3" fill="#111"/></svg>
+              SHIP IT
+            </li>
+            <li>
+              <kbd>R</kbd>
+              <!-- crate going back -->
+              <svg viewBox="0 0 26 14" aria-hidden="true"><polygon points="1,7 6,2 6,5 14,5 14,9 6,9 6,12" fill="#111"/><rect x="17" y="3" width="8" height="8" fill="#ff3e8a"/><rect x="17" y="6" width="8" height="1" fill="#a01e5a"/></svg>
+              PUT BACK
+            </li>
+          </ol>
+          <footer><span><kbd>P</kbd> PAUSE</span><span><kbd>M</kbd> SOUND</span><span><kbd>N</kbd> MUSIC</span></footer>
+        </section>
+        <div class="controls" aria-hidden="true">
+        <div class="stick"><span></span></div>
+        <div class="btns">
+          <div class="btn btn--yellow"><span></span>SPACE<small>PICK / PACK</small></div>
+          <div class="btn btn--cyan"><span></span>SHIFT<small>FORKLIFT</small></div>
+          <div class="btn btn--pink"><span></span>R<small>RETURN</small></div>
+        </div>
+        </div>
+      </div>
+      <footer class="crate__base" aria-hidden="true">
+        <span>NET WT 25¢</span>
+        <div class="coin-door">
+          <span class="coin" title="Coin slot"><i></i><b></b></span>
+          <div class="quarter" title="Drag me into the coin slot">25¢</div>
+        </div>
+        <span class="crate__stamp" aria-hidden="true">FRAGILE</span>
+        <span>DOCK 3 · OUTBOUND</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Packing labels: the order's allocation draft, shown after each order. -->
+  <section id="labels" class="labels-screen" hidden aria-live="polite"></section>
+
+  <script src="music.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

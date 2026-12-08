@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warehouse game · mockup</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; width: 960px; height: 600px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+// Static mockup only: rough look of the game screen at 320x200, scaled 3x.
+const c = document.getElementById('c');
+const x = c.getContext('2d');
+x.imageSmoothingEnabled = false;
+const P = { floor: '#2b2b45', grid: '#34345a', wall: '#1a1a2e', shelf: '#8b5a2b', shelfDark: '#5c3a1a',
+  hud: '#000', text: '#f8f8f8', yellow: '#ffd23f', pink: '#ff3e8a', cyan: '#3fe0ff', green: '#4cd964', orange: '#ff8c1a', box: '#c8955a', boxDark: '#8a6238' };
+const rect = (px, py, w, h, col) => { x.fillStyle = col; x.fillRect(px, py, w, h); };
+const text = (t, px, py, col = P.text, size = 7) => { x.font = `bold ${size}px monospace`; x.fillStyle = col; x.fillText(t, px, py); };
+
+// Floor + grid
+rect(0, 0, 320, 200, P.floor);
+for (let i = 0; i < 320; i += 16) rect(i, 16, 1, 184, P.grid);
+for (let j = 16; j < 200; j += 16) rect(0, j, 320, 1, P.grid);
+
+// HUD
+rect(0, 0, 320, 16, P.hud);
+text('ORDER SO-1985', 4, 11, P.cyan);
+text('LVL 1', 104, 11, P.text);
+text('TIME 1:12', 150, 11, P.yellow);
+text('SCORE 000400', 232, 11, P.pink);
+
+// Shelves with product crates
+const shelves = [
+  { label: 'GK KIT', col: P.pink, x: 16 },
+  { label: 'G1 KIT', col: P.cyan, x: 88 },
+  { label: 'G1 SETS', col: P.yellow, x: 160 },
+  { label: 'G2 SETS', col: P.green, x: 232 }
+];
+shelves.forEach((s) => {
+  rect(s.x, 28, 64, 30, P.shelfDark);
+  rect(s.x, 28, 64, 3, P.shelf); rect(s.x, 42, 64, 3, P.shelf); rect(s.x, 55, 64, 3, P.shelf);
+  for (let k = 0; k < 5; k++) { rect(s.x + 4 + k * 12, 33, 9, 8, s.col); rect(s.x + 4 + k * 12, 46, 9, 8, s.col); }
+  text(s.label, s.x + 6, 68, s.col, 7);
+});
+
+// Player (carrying a cyan G1 kit)
+const px = 128, py = 92;
+rect(px + 3, py, 6, 6, '#ffcc99');          // head
+rect(px + 2, py + 6, 8, 8, P.orange);       // vest
+rect(px + 2, py + 14, 3, 5, '#3355ff'); rect(px + 7, py + 14, 3, 5, '#3355ff'); // legs
+rect(px + 11, py + 6, 8, 7, P.cyan);        // carried crate
+text('G1 KIT', px - 4, py - 3, P.cyan, 6);
+
+// Packing stations: boxes with destination labels and progress
+const boxes = [
+  { name: 'LINCOLN ES', need: '3 G1 KIT  2 G1 SETS', got: '2/5', x: 8, done: false },
+  { name: 'WILSON ES', need: '2 GK KIT  1 G2 SETS', got: '0/3', x: 86, done: false },
+  { name: 'DIST OFFICE', need: '1 G2 SETS', got: '1/1', x: 164, done: true }
+];
+boxes.forEach((b) => {
+  rect(b.x, 128, 72, 52, '#22223a');
+  rect(b.x + 20, 140, 32, 24, P.box); rect(b.x + 20, 140, 32, 4, P.boxDark); rect(b.x + 34, 140, 4, 24, P.boxDark);
+  if (b.done) { rect(b.x + 20, 150, 32, 4, P.green); }
+  text(b.name, b.x + 3, 136, P.text, 6);
+  text(b.need, b.x + 3, 176, P.yellow, 5);
+  text(b.got, b.x + 54, 160, b.done ? P.green : P.text, 6);
+});
+text('SEALED! PUSH TO DOCK', 160, 124, P.green, 6);
+
+// Loading dock + truck
+rect(248, 124, 72, 76, '#1a1a2e');
+for (let i = 0; i < 72; i += 8) rect(248 + i, 124, 4, 3, P.yellow);
+text('DOCK', 274, 136, P.yellow, 7);
+rect(252, 150, 40, 22, P.text);            // trailer
+rect(292, 156, 18, 16, P.pink);            // cab
+rect(296, 159, 8, 6, P.cyan);              // window
+rect(258, 172, 8, 6, '#000'); rect(280, 172, 8, 6, '#000'); rect(298, 172, 8, 6, '#000'); // wheels
+text('AMPLIFY', 256, 164, P.pink, 6);
+
+// Footer hint
+rect(0, 190, 248, 10, '#000');
+text('ARROWS MOVE   SPACE GRAB/DROP   ENTER SHIP', 4, 198, P.text, 6);
+</script>
+</body>
+</html>
