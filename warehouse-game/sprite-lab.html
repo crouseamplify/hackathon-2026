@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sprite lab · Pick · Pack · Ship!</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; padding: 24px; background: #0d0d1a; color: #f8f8f8; font: 700 14px ui-monospace, Menlo, Consolas, monospace; }
+    h1 { color: #ffd23f; margin: 0 0 6px; }
+    h2 { color: #ff3e8a; margin: 28px 0 12px; font-size: 16px; }
+    p { margin: 0; color: #9a9ab8; }
+    .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-end; }
+    figure { margin: 0; text-align: center; }
+    canvas { image-rendering: pixelated; background: #2b2b45; display: block; }
+    figcaption { margin-top: 8px; color: #3fe0ff; }
+  </style>
+</head>
+<body>
+  <h1>Sprite lab: characters</h1>
+  <p>Big: 12× zoom. Small strip: actual game size (3×), standing and walking, both directions.</p>
+  <div id="out"></div>
+  <script src="characters.js"></script>
+  <script>
+    // Same drawing rule the game uses: map for head and torso (mirrored when facing left), then two walking legs.
+    function draw(ctx, ch, ox, oy, frame, dir) {
+      ch.map.forEach((row, y) => [...row].forEach((k, x) => {
+        if (k === '.') return;
+        ctx.fillStyle = ch.palette[k];
+        ctx.fillRect(ox + (dir > 0 ? x : 11 - x), oy + y, 1, 1);
+      }));
+      ctx.fillStyle = ch.legs;
+      ctx.fillRect(ox + 2, oy + 14, 3, frame ? 5 : 4);
+      ctx.fillRect(ox + 7, oy + 14, 3, frame ? 4 : 5);
+    }
+    const row = document.createElement('div'); row.className = 'row';
+    document.getElementById('out').append(row);
+    CHARACTERS.forEach((ch) => {
+      const fig = document.createElement('figure');
+      const big = document.createElement('canvas');
+      big.width = 14; big.height = 21; big.style.width = 14 * 12 + 'px'; big.style.height = 21 * 12 + 'px';
+      draw(big.getContext('2d'), ch, 1, 1, 0, 1);
+      const small = document.createElement('canvas');
+      small.width = 60; small.height = 22; small.style.width = '180px'; small.style.height = '66px'; small.style.margin = '10px auto 0';
+      const s = small.getContext('2d');
+      draw(s, ch, 2, 1, 0, 1); draw(s, ch, 16, 1, 1, 1); draw(s, ch, 30, 1, 0, -1); draw(s, ch, 44, 1, 1, -1);
+      const cap = document.createElement('figcaption'); cap.textContent = ch.name;
+      fig.append(big, small, cap); row.append(fig);
+    });
+  </script>
+</body>
+</html>

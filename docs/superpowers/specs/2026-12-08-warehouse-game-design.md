@@ -22,4 +22,6 @@
 - **Output:** after each order (shipped or out of time), a sheet of shipping labels, one per box. Each label shows From, Ship To, type, barcode/tracking, contents packed vs ordered, and a SHIPPED / SHORT stamp. It also has a fake **Save draft** button.
 - **Extras:** WebAudio bleeps; original chiptune music (`music.js`), with Clock In on the title, Conveyor Bop in play and Deadline on the boss, faster under 10s; M mutes all, N toggles music; pause (P); high score in localStorage.
 
+**Cabinet and characters (added 2026-12-08):** the game sits in an arcade cabinet styled as a wooden shipping crate (marquee, how-to-play card above the controls, coin door). Dragging the quarter into the slot starts the game; Enter still works. A select screen offers four characters (Worker, Angela, Kevin, Chris), drawn as 12×14 pixel maps in `characters.js` from coworker photos (the photos are not stored). The last pick is remembered per browser.
+
 **Builder's calls:** fictional district (Oak Valley USD) and product names. A wrong item stays in your hands; press R to return it. The truck drives off once every box is loaded.

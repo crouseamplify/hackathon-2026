@@ -135,7 +135,7 @@
 
   /** The track that belongs to the current screen. */
   function currentTrack() {
-    if (mode === 'title') return 'title';
+    if (mode === 'title' || mode === 'select') return 'title';
     if (mode === 'play' || mode === 'paused') return game.boss ? 'deadline' : 'conveyor';
     return null;
   }
@@ -150,7 +150,9 @@
   // ---------- State ----------
   const HI_KEY = 'pick-pack-ship-hi';
   let hiScore = Number(localStorage.getItem(HI_KEY)) || 0;
-  let mode = 'title'; // title | play | paused | labels
+  let mode = 'title'; // title | select | play | paused | labels
+  const CHAR_KEY = 'pick-pack-ship-char';
+  let charIndex = Math.max(0, CHARACTERS.findIndex((ch) => ch.id === localStorage.getItem(CHAR_KEY)));
   let game = null;
   let clock = 0; // seconds since start, for blinking
   const DEMO = new URLSearchParams(location.search).has('demo');
@@ -246,7 +248,8 @@
     if (e.key === 'n' || e.key === 'N') { musicOn = !musicOn; float(musicOn ? 'MUSIC ON' : 'MUSIC OFF', C.dim); music(currentTrack()); }
     // Browsers only allow audio after a key press, so the title music starts on the first one.
     if (mode === 'title' && e.key !== 'Enter' && window.Chip && !Chip.playing) music('title');
-    if (mode === 'title' && e.key === 'Enter') { newGame(); sfx.ship(); }
+    if (mode === 'title' && e.key === 'Enter') openSelect();
+    else if (mode === 'select') selectKey(e.key);
     else if (mode === 'play' && e.key === ' ') act();
     else if (mode === 'play' && e.key === 'Shift') callForklift();
     else if (mode === 'play' && (e.key === 'r' || e.key === 'R')) returnItem();
@@ -700,12 +703,7 @@
     const px = Math.round(p.x);
     const py = Math.round(p.y);
     const walk = Math.floor(p.step) % 2;
-    rect(px + 3, py, 6, 6, C.skin);
-    rect(px + 3, py, 6, 2, '#5a3a1a'); // hair
-    rect(px + 2, py + 6, 8, 8, C.orange);
-    rect(px + 2, py + 8, 8, 1, C.yellow); // vest stripe
-    rect(px + 2, py + 14, 3, walk ? 5 : 4, C.jeans);
-    rect(px + 7, py + 14, 3, walk ? 4 : 5, C.jeans);
+    drawCharacter(CHARACTERS[charIndex], px, py, p.dir, walk);
     if (game.cap > 1) {
       // Pick cart pushed ahead, with a case per slot.
       const cx0 = p.dir > 0 ? px + 12 : px - 18;
@@ -779,6 +777,57 @@
     text(`GET READY… ${Math.ceil(game.splash)}`, W / 2, 162, C.yellow, 9, 'center');
   }
 
+  /** A character sprite: map for head and torso (mirrored when facing left), then two walking legs. s = pixel size. */
+  function drawCharacter(ch, ox, oy, dir, walk, s = 1) {
+    ch.map.forEach((row, y) => {
+      for (let i = 0; i < row.length; i++) {
+        const k = row[i];
+        if (k !== '.') rect(ox + (dir < 0 ? 11 - i : i) * s, oy + y * s, s, s, ch.palette[k]);
+      }
+    });
+    rect(ox + 2 * s, oy + 14 * s, 3 * s, (walk ? 5 : 4) * s, ch.legs);
+    rect(ox + 7 * s, oy + 14 * s, 3 * s, (walk ? 4 : 5) * s, ch.legs);
+  }
+
+  function openSelect() {
+    mode = 'select';
+    tone(988, 0.06); tone(1319, 0.1, 'square', 0.06);
+  }
+
+  /** Character select: left/right to choose, Space or Enter to clock in, Esc to go back. */
+  function selectKey(key) {
+    const k = key.toLowerCase();
+    const n = CHARACTERS.length;
+    if (k === 'arrowleft' || k === 'a') { charIndex = (charIndex + n - 1) % n; sfx.pick(); }
+    else if (k === 'arrowright' || k === 'd') { charIndex = (charIndex + 1) % n; sfx.pick(); }
+    else if (k === ' ' || k === 'enter') {
+      localStorage.setItem(CHAR_KEY, CHARACTERS[charIndex].id);
+      newGame(); sfx.ship();
+    } else if (k === 'escape') mode = 'title';
+  }
+
+  function drawSelect() {
+    drawFloor();
+    rect(0, 0, W, H, 'rgba(13,13,26,0.6)');
+    text('CHOOSE YOUR PICKER', W / 2+ 1, 37, C.pink, 12, 'center');
+    text('CHOOSE YOUR PICKER', W / 2, 36, C.yellow, 12, 'center');
+    const n = CHARACTERS.length;
+    const s = 3; // sprite pixel size on this screen
+    const slot = Math.min(64, Math.floor(300 / n));
+    const x0 = W / 2 - (slot * n) / 2;
+    CHARACTERS.forEach((ch, i) => {
+      const cx = x0 + slot * i + slot / 2;
+      const on = i === charIndex;
+      if (on) { rect(cx - 26, 54, 52, 92, '#22223a'); outline(cx - 26, 54, 52, 92); }
+      const bob = on ? Math.floor(clock * 4) % 2 : 0;
+      drawCharacter(ch, cx - 18, 64 - bob, 1, on ? Math.floor(clock * 4) % 2 : 0, s);
+      text(ch.name, cx, 138, on ? C.yellow : C.dim, 6, 'center');
+    });
+    text('← → CHOOSE', W / 2, 166, C.text, 6, 'center');
+    if (blink(2)) text('SPACE TO CLOCK IN', W / 2, 180, C.cyan, 8, 'center');
+    text('ESC BACK', W - 4, 196, C.dim, 5, 'right');
+  }
+
   function drawTitle() {
     drawFloor();
     rect(0, 0, W, H, 'rgba(13,13,26,0.55)');
@@ -800,6 +849,7 @@
     frame.last = now;
     update(dt);
     if (mode === 'title') drawTitle();
+    else if (mode === 'select') drawSelect();
     else if (game && mode !== 'labels') drawPlay();
     requestAnimationFrame(frame);
   }
@@ -1014,7 +1064,7 @@
       tone(1568, 0.05, 'square', 0, 0.05); tone(2093, 0.14, 'square', 0.06, 0.05);
       setTimeout(() => {
         slot.classList.remove('coin--clink');
-        if (mode === 'title') { newGame(); sfx.ship(); }
+        if (mode === 'title') openSelect();
       }, 380);
       setTimeout(goHome, 1500); // a fresh quarter for next time
     });
