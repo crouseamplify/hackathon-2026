@@ -1426,6 +1426,54 @@
     quarter.addEventListener('pointercancel', () => { drag = null; goHome(); });
   }
 
+  // ---------- Cabinet controls: the joystick and buttons work by touch or mouse ----------
+  // They send the same key events as the keyboard, so every screen behaves the same either way.
+  const press = (key, down) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key }));
+  document.querySelectorAll('.btn[data-key]').forEach((btn) => {
+    const up = () => { if (!btn.classList.contains('btn--down')) return; btn.classList.remove('btn--down'); press(btn.dataset.key, false); };
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (window.Chip) Chip.resume();
+      btn.setPointerCapture(e.pointerId);
+      btn.classList.add('btn--down');
+      press(btn.dataset.key, true);
+    });
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  const stick = document.querySelector('.stick');
+  if (stick) {
+    const held = new Set(); // arrow keys the stick is holding down
+    const setDirs = (dirs) => {
+      held.forEach((k) => { if (!dirs.has(k)) { held.delete(k); press(k, false); } });
+      dirs.forEach((k) => { if (!held.has(k)) { held.add(k); press(k, true); } });
+    };
+    const aim = (e) => {
+      const r = stick.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      const dirs = new Set();
+      if (dist > 8) { // dead zone; then 8 directions
+        const a = Math.atan2(dy, dx);
+        const ux = Math.cos(a); const uy = Math.sin(a);
+        if (ux > 0.38) dirs.add('ArrowRight'); if (ux < -0.38) dirs.add('ArrowLeft');
+        if (uy > 0.38) dirs.add('ArrowDown'); if (uy < -0.38) dirs.add('ArrowUp');
+      }
+      setDirs(dirs);
+      const k = Math.min(dist, 24) / 24;
+      stick.style.setProperty('--tilt', `${(dx / (dist || 1)) * k * 30}deg`);
+      stick.style.setProperty('--lift', `${(dy / (dist || 1)) * k * 5}px`);
+    };
+    const release = () => { setDirs(new Set()); stick.style.removeProperty('--tilt'); stick.style.removeProperty('--lift'); };
+    stick.addEventListener('pointerdown', (e) => { e.preventDefault(); stick.setPointerCapture(e.pointerId); aim(e); });
+    stick.addEventListener('pointermove', (e) => { if (stick.hasPointerCapture(e.pointerId)) aim(e); });
+    stick.addEventListener('pointerup', release);
+    stick.addEventListener('pointercancel', release);
+  }
+
   labelsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;

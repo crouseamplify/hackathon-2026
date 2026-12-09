@@ -50,12 +50,14 @@
           </ol>
           <footer><span><kbd>H</kbd> HOLD</span><span><kbd>P</kbd> PAUSE</span><span><kbd>M</kbd> SOUND</span><span><kbd>N</kbd> MUSIC</span></footer>
         </section>
-        <div class="controls" aria-hidden="true">
-        <div class="stick"><span></span></div>
+        <div class="controls">
+        <div class="stick" role="img" aria-label="Joystick: drag to walk"><span></span></div>
         <div class="btns">
-          <div class="btn btn--yellow"><span></span>SPACE<small>PICK / PACK</small></div>
-          <div class="btn btn--cyan"><span></span>SHIFT<small>FORKLIFT</small></div>
-          <div class="btn btn--pink"><span></span>R<small>RETURN</small></div>
+          <button type="button" class="btn btn--yellow" data-key=" " tabindex="-1"><span></span>SPACE<small>PICK / PACK</small></button>
+          <button type="button" class="btn btn--cyan" data-key="Shift" tabindex="-1"><span></span>SHIFT<small>FORKLIFT</small></button>
+          <button type="button" class="btn btn--green" data-key="h" tabindex="-1"><span></span>H<small>HOLD</small></button>
+          <button type="button" class="btn btn--pink" data-key="r" tabindex="-1"><span></span>R<small>RETURN</small></button>
+          <button type="button" class="btn btn--pause" data-key="p" tabindex="-1" aria-label="Pause"><span></span>P<small>PAUSE</small></button>
         </div>
         </div>
       </div>

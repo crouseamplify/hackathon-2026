@@ -65,19 +65,27 @@ body { font-family: ui-monospace, Menlo, Consolas, monospace; }
   container-type: inline-size; /* the screen sets the cabinet's width; the card fits itself to it */ background: linear-gradient(180deg, #2a2a40, #16162a);
   border: 4px solid var(--wood-edge); border-bottom-width: 8px;
 }
-.controls { display: flex; align-items: center; justify-content: center; gap: 48px; padding-top: 12px; }
-.stick { width: 46px; height: 46px; border-radius: 50%; background: #0d0d1a; box-shadow: inset 0 0 0 3px #3a3a5a; position: relative; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 48px; padding-top: 12px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stick { width: 46px; height: 46px; border-radius: 50%; background: #0d0d1a; box-shadow: inset 0 0 0 3px #3a3a5a; position: relative; touch-action: none; cursor: grab; }
+.stick::before { content: ""; position: absolute; inset: -22px; border-radius: 50%; } /* a bigger target for thumbs */
 .stick span {
   position: absolute; left: 50%; bottom: 50%; width: 8px; height: 30px; margin-left: -4px; background: #9a9ab0;
+  transform-origin: 50% 100%; transform: translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg)); transition: transform 0.06s;
 }
 .stick span::after {
   content: ""; position: absolute; left: -9px; top: -16px; width: 26px; height: 26px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ff8a8a, #ff3b3b 55%, #a01010);
 }
 .btns { display: flex; gap: 22px; }
+.btn { appearance: none; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 0.75rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; color: #f8f8f8; }
 .btn span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: inset -3px -4px 0 rgba(0,0,0,0.35), 0 3px 0 #000; }
 .btn small { font-size: 0.6rem; color: #9a9ab8; }
+.btn span { transition: transform 0.05s, box-shadow 0.05s; }
+.btn--down span { transform: translateY(3px); box-shadow: inset -3px -4px 0 rgba(0,0,0,0.35), 0 0 0 #000; }
+.btn--green { --c: #3ddc84; }
+.btn--pause { --c: #8a8aa8; }
+.btn--pause span { width: 22px; height: 22px; margin: 4px 0; }
 .btn--yellow { --c: #ffd23f; }
 .btn--cyan { --c: #3fe0ff; }
 .btn--pink { --c: #ff3e8a; }
