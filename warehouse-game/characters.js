@@ -95,6 +95,52 @@
         '.SNNNNNNNNS.',
         '..NNnnnnNN..'
       ]
+    },
+    {
+      // Spiky dark-brown hair, blue eyes, full brown beard and a smile; white button-down shirt.
+      id: 'greg',
+      name: 'GREG',
+      legs: '#4a5068',
+      palette: { H: '#3a2618', S: '#f0b49a', E: '#4a7ab8', B: '#6b4a2e', T: '#ffffff', W: '#f6f6f8', w: '#c9c9d6', k: '#8a8aa0' },
+      map: [
+        '..H.HHH.HH..',
+        '..HHHHHHHH..',
+        '..HSSSSSSH..',
+        '..SSESSESS..',
+        '..SSSSSSSS..',
+        '..BSBBBBSB..',
+        '..BBTTTTBB..',
+        '...BBBBBB...',
+        '.WWwWBBWwWW.',
+        '.WWWWWwWWWW.',
+        '.WWWWWkWWWW.',
+        '.WWWWWwWWWW.',
+        '.SWWWWkWWWS.',
+        '..WWWWwWWW..'
+      ]
+    },
+    {
+      // Buzzed dark hair, navy-framed sunglasses, calm look; white shirt with a black-and-gray floral print.
+      id: 'romer',
+      name: 'ROMER',
+      legs: '#3a4152',
+      palette: { h: '#2a2622', S: '#d9a27a', F: '#1e2a4a', G: '#2c3138', l: '#8fa4c4', M: '#a8685a', W: '#eef0f4', D: '#3a3a44', g: '#8a8c96' },
+      map: [
+        '............',
+        '...hhhhhh...',
+        '..hSSSSSSh..',
+        '..FlGFlGFS..',
+        '..SSSSSSSS..',
+        '..SSSSSSSS..',
+        '...SSMMSS...',
+        '....SSSS....',
+        '.WDWWSSWWgW.',
+        '.WWDWgWWDWg.',
+        '.gWWDWWgWWD.',
+        '.WDWWgDWWWW.',
+        '.SWgWWWDWgS.',
+        '..WDWWgWWD..'
+      ]
     }
   ];
 })();
